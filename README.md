@@ -1,6 +1,6 @@
 # 卢布定价台 · 单品保本价与折扣计算器
 
-**[在线免费试算](https://rub-price-lab.feicheng344.chatgpt.site)** · [下载离线版 ZIP](https://github.com/983372830-design/rub-price-calculator/archive/refs/heads/main.zip) · [单文件源码](./index.html) · [测试用例](./test.cjs)
+**[在线免费试算](https://rub-price-lab.feicheng344.chatgpt.site)** · **[下载离线版 HTML](https://github.com/983372830-design/rub-price-calculator/releases/download/v1.0.0/rub-price-calculator.html)** · [源码 ZIP](https://github.com/983372830-design/rub-price-calculator/archive/refs/heads/main.zip) · [测试用例](./test.cjs)
 
 原价 780 卢布，每件赚 4 元。参加九折活动后，每件还能赚多少？
 
@@ -12,7 +12,7 @@
 
 ## 如何使用
 
-在手机或电脑上打开[在线版](https://rub-price-lab.feicheng344.chatgpt.site)，或下载 ZIP 并解压，双击里面的 `index.html`。使用支持 BigInt 的现代浏览器即可，无需安装依赖、启动服务器或登录。计算在浏览器本地完成，不上传输入数据。
+在手机或电脑上打开[在线版](https://rub-price-lab.feicheng344.chatgpt.site)。电脑上也可以下载离线版，双击 `rub-price-calculator.html` 即可使用。需要查看实现时，打开[单文件源码](./index.html)或下载源码 ZIP。使用支持 BigInt 的现代浏览器即可，无需安装依赖、启动服务器或登录。计算在浏览器本地完成，不上传输入数据。
 
 1. 填写原价与活动降幅。九折填 `10`，不参加活动填 `0`。
 2. 填写单件进货价、运费和其他固定成本，单位为人民币元。
