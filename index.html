@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="免费计算卢布售价折扣前后的单件盈亏、保本价、最大保本降幅和折前目标价。可离线使用。">
+<title>卢布定价台 · 俄罗斯跨境电商保本价与折扣计算器</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#122f49;background:#f3f6f6;font-variant-numeric:tabular-nums}
+body{margin:0}main{width:min(100% - 40px,1030px);margin:clamp(25px,6vh,74px) auto 40px}
+header,.head,.pair,.line,.tag{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tag{justify-content:flex-start;font-size:13px;color:#426470;font-weight:600;letter-spacing:1px}
+svg{display:block;width:34px;height:34px}.offline{font-size:13px;color:#397064}
+h1{font-size:clamp(27px,4vw,40px);margin:24px 0 8px;line-height:1.3;letter-spacing:-.8px}
+p{margin:0;color:#496576;line-height:1.65;font-size:1rem}
+.layout{margin:24px 0 17px;display:grid;grid-template-columns:1.03fr 1fr;gap:20px}
+section{min-width:0;border-radius:24px;padding:clamp(20px,3vw,33px)}
+.editor{background:white;box-shadow:0 1px 2px #122f4910;border:1px solid #dfe8e9}
+h2{margin:0;font-size:18px}
+button{background:none;color:#087360;padding:6px 0;border:none;cursor:pointer;font-size:14px;font-weight:600}
+button:hover{text-decoration:underline}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:17px 16px;margin-top:21px}
+label{display:block;font-size:14px;color:#39566c;min-width:0}
+.field{display:flex;margin-top:8px;align-items:center;border:1px solid #cddcdf;background:#f8fafb;border-radius:11px;padding:0 13px}
+input{color:#102d49;font:600 19px/1.3 "Segoe UI",sans-serif;background:none;border:none;width:100%;min-width:0;padding:10px 0;outline:none;font-variant-numeric:tabular-nums}
+.field:focus-within{border-color:#178a76;box-shadow:0 0 0 3px #4aceaa25}
+.field:has([aria-invalid=true]){border-color:#b8472c;background:#fff5f3}
+.field span{font-size:13px;color:#58727e;white-space:nowrap;margin-left:6px}
+.inputs label:nth-child(-n+2) .field{background:#eefaf6;border-color:#aedcd0}
+.aside{margin-top:23px;border-radius:16px;border:1px solid #cfe1df;padding:20px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.aside h2{font-size:16px;margin-bottom:5px}.aside a{background:#0a6457;color:white;border-radius:10px;font-size:14px;padding:11px 16px;text-decoration:none;font-weight:600}.aside a:hover{background:#134a45}
+.editor>p:last-child{margin-top:19px;padding-top:15px;border-top:1px solid #dbe6e7}
+.pair b.positive{color:#8bf4d7}.pair b.negative{color:#ffc6ab}
+#error{font-size:13px;color:#b8472c;margin-top:13px}#error:empty{display:none}
+.results{color:white;background:radial-gradient(ellipse at top right,#13495b 0,transparent 62%),#102c47;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.status{background:#214c52;color:#96f4d8;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:600}
+.loss{background:#563d40;color:#ffc6ab}
+.hero{font-weight:700;letter-spacing:-1px;line-height:1.15;margin-top:8px;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.hero strong{font-size:clamp(39px,5.2vw,62px);overflow-wrap:anywhere;min-width:0;color:#8bf4d7}
+.hero span{font-size:18px;color:#c1dbdf}
+.caption{color:#acd1d6;font-size:14px}
+.hero-block{padding-bottom:21px;border-bottom:1px solid #ffffff2b}
+.pair{gap:24px;align-items:flex-start}.pair div{min-width:0;flex:1}
+.pair b{display:block;margin-top:5px;font-size:clamp(22px,3.4vw,31px);overflow-wrap:anywhere}
+.lines{display:grid;gap:12px;font-size:14px}
+.line{align-items:baseline}.line span{color:#c1d5e2;flex-shrink:0}.line b{text-align:right;overflow-wrap:anywhere}
+.tip{font-size:14px;color:#ccf8ed;background:#ffffff0c;border-left:3px solid #63d8be;padding:11px 14px;overflow-wrap:anywhere}
+details{margin-top:19px;border-top:1px solid #d2dfe1;padding:17px 0 0}
+summary{cursor:pointer;font-size:14px;font-weight:600}details p{margin-top:9px}.note{font-size:13px}
+.mobile-link{display:none} .note,.field span{font-size:.875rem}
+section{scroll-margin-top:12px}.aside a:focus-visible,.mobile-link:focus-visible{outline:3px solid #269c99;outline-offset:3px}
+@media(max-width:740px){
+.mobile-link{display:block;text-align:center;border-radius:10px;background:#086658;color:#fff;padding:11px 10px;margin-top:14px;text-decoration:none;font-size:15px;font-weight:600}
+.results .mobile-link{color:#0b3846;background:#96f4d8;margin-top:0}
+.aside a{display:block;text-align:center;width:100%}
+main{width:min(100% - 28px,520px);margin-top:20px}.layout{grid-template-columns:1fr;gap:14px;margin-top:17px}
+.results{grid-row:1;gap:16px}.hero-block{padding-bottom:14px}.hero strong{font-size:42px}
+.inputs{gap:14px 12px}h1{margin-top:16px}.lines{gap:8px}.field{padding:0 10px}
+}
+@media(max-width:380px){.inputs{gap:12px 9px}label{font-size:14px}.field{padding:0 7px}input{font-size:17px}.tag,.offline{font-size:12px;letter-spacing:0}.line{font-size:14px}.pair{gap:12px}.caption{font-size:14px}.head h2{font-size:16px}}
+@media(max-width:330px){.inputs{grid-template-columns:1fr}.head{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="tag"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#123551"/><path d="M8 23l7-7 5 5 8-10m-7 0h7v7" fill="none" stroke="#80f0ca" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/></svg>卢布定价台 · 免费单品版</div>
+  <span class="offline">本地计算，无需登录</span>
+</header>
+<h1>卢布保本价与折扣计算器</h1>
+<p>活动降价后，每件还能赚多少？输入原价和降幅，看看打折前后的差别。初始数字均为虚构示例。</p>
+<div class="layout">
+  <section class="editor" id="costs">
+    <div class="head"><h2>成本和售价</h2><button type="button" id="reset">恢复示例</button></div>
+    <div class="inputs" id="fields">
+      <label>折前原价<div class="field"><input id="price" inputmode="decimal" value="780"><span>卢布</span></div></label>
+      <label>活动降幅<div class="field"><input id="discount" inputmode="decimal" value="10"><span>%</span></div></label>
+      <label>进货价<div class="field"><input id="buy" inputmode="decimal" value="36"><span>元</span></div></label>
+      <label>单件运费<div class="field"><input id="ship" inputmode="decimal" value="10"><span>元</span></div></label>
+      <label>其他固定成本<div class="field"><input id="other" inputmode="decimal" value="2"><span>元</span></div></label>
+      <label>售价综合扣费率<div class="field"><input id="fee" inputmode="decimal" value="20"><span>%</span></div></label>
+      <label>1 元人民币可换<div class="field"><input id="fx" inputmode="decimal" value="12"><span>卢布</span></div></label>
+      <label>目标利润占进货价<div class="field"><input id="goal" inputmode="decimal" value="25"><span>%</span></div></label>
+    </div>
+    <p id="error" role="alert"></p>
+    <p class="note">打九折时，活动降幅填 10。综合扣费率按折后售价计算，目标利润按进货价计算。</p>
+    <a class="mobile-link" href="#results">查看单件盈亏</a>
+  </section>
+  <section class="results" id="results" aria-live="polite" aria-atomic="true">
+    <div class="head"><h2>单件盈亏对照</h2><span class="status" id="status">待计算</span></div>
+    <div class="hero-block"><div class="caption">最大保本降幅</div><div class="hero"><strong id="limit">—</strong></div></div>
+    <div class="pair">
+      <div><span class="caption">折前盈亏（元）</span><b id="before">—</b></div>
+      <div><span class="caption">折后盈亏（元）</span><b id="net">—</b></div>
+    </div>
+    <div class="lines">
+      <div class="line"><span>折后售价</span><b id="sale">—</b></div>
+      <div class="line"><span>保本价</span><b id="floor">—</b></div>
+      <div class="line"><span>目标成交价</span><b id="target">—</b></div>
+      <div class="line"><span>折前目标价</span><b id="original">—</b></div>
+    </div>
+    <p class="tip" id="tip">请填写参数。</p>
+    <a class="mobile-link" href="#costs">用我的成本试算</a>
+  </section>
+</div>
+<p class="note">最大降幅向下保留两位小数，保本价与目标价向上取整到整卢布。仅计入已填写的成本和扣费。实际汇率、税费、推广、退货和平台取整规则会影响结算。</p>
+<details>
+  <summary>查看计算方法与适用范围</summary>
+  <p>单件固定成本 = 进货价 + 运费 + 其他固定成本。目标利润 = 进货价 × 目标比例。</p>
+  <p>折后售价 = 原价 ×（1 − 降幅）。单件盈亏 = 对应售价 ÷ 汇率 ×（1 − 扣费率）− 单件固定成本。</p>
+  <p>保本价 = 单件固定成本 × 汇率 ÷（1 − 扣费率）。目标价 =（单件固定成本 + 目标利润）× 汇率 ÷（1 − 扣费率）。</p>
+  <p>最大保本降幅 = 1 − 未取整保本价 ÷ 原价。若原价已经亏损，当前成本下没有可保本的降幅。</p>
+  <p>折前目标价 = 未取整目标成交价 ÷（1 − 降幅）。降幅为 100% 时，无法靠提高原价覆盖成本。</p>
+  <p>只适用于按售价固定比例扣费的场景。若存在阶梯收费、最低收费或补贴，请另行核算。目标比例以进货价为基数，与销售利润率不同。</p>
+  <p>输入最多 9 位整数和 6 位小数，百分数直接填数值。进货价和汇率须大于 0，扣费率低于 100%，活动降幅不超过 100%，其他参数可为 0。所有计算均在本页面完成，关闭前请自行记录结果。</p>
+</details>
+<aside class="aside">
+  <div><h2>整张表打九折，哪些商品会转亏？</h2><p>卢布定价台电脑版支持导入表格。每批前 3 行免费试用，1.0 批量版买断 ¥29.90。</p></div>
+  <a href="https://zhuankuai.com/o/bread/uLOb6ydd1" target="_blank" rel="noopener noreferrer">去砖块儿免费试 3 行</a>
+</aside>
+<noscript>请在支持 JavaScript 的浏览器中打开本文件。</noscript>
+</main>
+<script>
+"use strict";
+// 按百万分之一记录十进制输入，用整数分数计算临界价，避免恰好整卢布时多进一位。
+const U = 1000000n, H = 100n * U;
+function parseValue(key, input) {
+  const str = input.trim().normalize("NFKC");
+  if (!/^(?:\d{1,9}(?:\.\d{0,6})?|\.\d{1,6})$/.test(str)) return null;
+  const [a,b=""] = str.split(".");
+  const value = BigInt(a || 0)*U + BigInt(b.padEnd(6,"0"));
+  if ((key==="buy" || key==="fx") && value===0n) return null;
+  if (key==="fee" && value>=H) return null;
+  if (key==="discount" && value>H) return null;
+  return value;
+}
+function up(n,d) {return (n+d-1n)/d}
+function calculate({price,discount,buy,ship,other,fee,fx,goal}) {
+  const cost=buy+ship+other, retained=H-fee, paid=H-discount;
+  // 两笔盈亏共用同一分母，可直接比较正负及目标，不受显示精度影响。
+  const netDen=fx*H*H*U, expense=cost*fx*H*H;
+  const gross=price*retained*H*U, sale=price*paid;
+  const before=gross-expense, net=sale*retained*U-expense;
+  const profit=buy*goal;
+  const thresholdDen=U*U*retained, targetNum=(cost*H+profit)*fx;
+  const floor=up(cost*H*fx,thresholdDen);
+  const target=up(targetNum,thresholdDen);
+  // 先反推折前标价，再取整。先把成交价取整可能把标价多算 1 卢布。
+  const original=paid===0n?null:up(targetNum*H,thresholdDen*paid);
+  // 最大降幅以基点表示，向下截断；原价已亏损时没有可行值。
+  const limit=before<0n?null:before*10000n/gross;
+  const status=net<0n?"折后亏损":net===0n?"折后保本":net>=profit*fx*H?"达到目标":"盈利未达标";
+  return {floor,target,original,sale,limit,before,net,netDen,cost,profit,status};
+}
+function money(n,d,signed=false) {
+  const abs=n<0n?-n:n;
+  const cents=(abs*200n+d)/(2n*d);
+  if (abs>0n && cents===0n) return n<0n?"亏损不足 0.01":signed?"盈利不足 0.01":"不足 0.01";
+  return (n<0n?"−":signed&&n>0n?"+":"")+(cents/100n).toLocaleString("zh-CN")+"."+String(cents%100n).padStart(2,"0");
+}
+function decimal(n,d) {
+  const tail=String(n%d).padStart(String(d).length-1,"0").replace(/0+$/,"");
+  return (n/d).toLocaleString("zh-CN")+(tail?"."+tail:"");
+}
+const el=id=>document.getElementById(id);
+const fields=Array.from(document.querySelectorAll("#fields input"));
+function update() {
+  const v={};let message="";
+  for (const input of fields) {
+    const val=parseValue(input.id,input.value);
+    v[input.id]=val;
+    input.setAttribute("aria-invalid",String(val===null));
+    if (val===null && !message) {
+      const name=input.closest("label").firstChild.textContent;
+      const rule={buy:"大于 0",fx:"大于 0",fee:"大于等于 0 且小于 100",discount:"从 0 到 100 之间"}[input.id] || "大于等于 0";
+      message=name+"需填写"+rule+"的数值，最多 9 位整数和 6 位小数。";
+    }
+  }
+  el("error").textContent=message;
+  el("status").className="status";
+  el("before").className=el("net").className="";
+  if(message) {
+    for (const key of ["limit","before","net","sale","floor","target","original"]) el(key).textContent="—";
+    el("status").textContent="检查输入";el("tip").textContent=message;return;
+  }
+  const r=calculate(v);
+  el("status").textContent=r.status;
+  if(r.net<0n) el("status").className="status loss";
+  for (const key of ["before","net"]) {
+    el(key).className=r[key]<0n?"negative":r[key]>0n?"positive":"";
+    el(key).textContent=money(r[key],r.netDen,true);
+  }
+  el("limit").textContent=r.limit===null?"原价已亏损":(r.limit/100n)+"."+String(r.limit%100n).padStart(2,"0")+"%";
+  el("sale").textContent=decimal(r.sale,U*H)+" 卢布";
+  for (const key of ["floor","target","original"]) {
+    el(key).textContent=r[key]===null?"无法达到":r[key].toLocaleString("zh-CN")+" 卢布";
+  }
+  const delta=r.before-r.net;
+  const note=r.original===null?"降幅为 100%，成交收入为零。":
+    r.before<0n?"原价已低于保本线，请先核对成本或原价。":
+    delta>0n?"降价后每件少赚 "+money(delta,r.netDen)+" 元。":"当前售价未变。";
+  el("tip").textContent=note+"单件成本 "+money(r.cost,U)+" 元，目标利润 "+money(r.profit,U*H)+" 元。";
+}
+el("fields").addEventListener("input",update);
+el("reset").addEventListener("click",()=>{for(const f of fields) f.value=f.defaultValue;update()});
+update();
+</script>
+</body>
+</html>
